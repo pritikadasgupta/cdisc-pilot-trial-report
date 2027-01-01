@@ -1,0 +1,153 @@
+# Analysis plan for this report, as a sapkit specification
+# (https://github.com/pritikadasgupta/sapkit).
+#
+# Study: the CDISC SDTM/ADaM pilot study (CDISCPILOT01)
+#
+# Written from the public study report of the CDISC pilot project to show a
+# complete specification. It is an illustration, not the sponsor's SAP. The
+# study predates ICH E9(R1), so the estimand attributes below are a reading
+# of the reported analyses, not a quotation.
+#
+# Source: CDISC SDTM/ADaM Pilot Project, study report for CDISCPILOT01,
+# https://github.com/cdisc-org/sdtm-adam-pilot-project
+
+study:
+  id: CDISCPILOT01
+  title: Safety and efficacy of the xanomeline transdermal therapeutic system in mild to moderate Alzheimer's disease
+  version: 1.0
+  phase: 2
+  design: Prospective, randomized, multi-center, double-blind, placebo-controlled, parallel-group study with three arms and 26 weeks of treatment
+  arms: Placebo, xanomeline low dose (54 mg), xanomeline high dose (81 mg)
+  blinding: Double-blind. Placebo patches are identical in appearance to active patches.
+
+objectives:
+  - id: O1
+    type: primary
+    text: To determine whether there is a statistically significant relationship between drug dose (0, 54 mg and 81 mg) and the change in both the ADAS-Cog (11) and the CIBIC+ scores.
+  - id: O2
+    type: primary
+    text: To document the safety profile of the xanomeline transdermal therapeutic system.
+  - id: O3
+    type: secondary
+    text: To assess dose-dependent improvement in behavior, measured with the Revised Neuropsychiatric Inventory (NPI-X).
+
+endpoints:
+  - id: E1
+    objective: O1
+    type: primary
+    label: Change from baseline in ADAS-Cog (11) total score at Week 24
+    scale: continuous
+    estimand:
+      treatment: Xanomeline at 54 mg or 81 mg daily compared with placebo, as randomized
+      population: Adults aged 50 or older with probable mild to moderate Alzheimer's disease and an MMSE score of 10 to 23
+      variable: Change from baseline to Week 24 in the ADAS-Cog (11) total score
+      intercurrent_events:
+        - event: Discontinuation of study treatment before Week 24
+          strategy: while-on-treatment (the last assessment before discontinuation is carried forward)
+      population_summary: Slope of mean change on dose, and differences in adjusted means between arms
+  - id: E2
+    objective: O1
+    type: primary
+    label: CIBIC+ score at Week 24
+    scale: ordinal
+    estimand:
+      treatment: Xanomeline at 54 mg or 81 mg daily compared with placebo, as randomized
+      population: Adults aged 50 or older with probable mild to moderate Alzheimer's disease and an MMSE score of 10 to 23
+      variable: CIBIC+ score at Week 24
+      intercurrent_events:
+        - event: Discontinuation of study treatment before Week 24
+          strategy: while-on-treatment (the last assessment before discontinuation is carried forward)
+      population_summary: Slope of mean score on dose, and differences in adjusted means between arms
+  - id: E3
+    objective: O2
+    type: safety
+    label: Time to first dermatologic adverse event
+    scale: time-to-event
+  - id: E4
+    objective: O2
+    type: safety
+    label: Incidence of treatment-emergent adverse events
+    scale: binary
+  - id: E5
+    objective: O3
+    type: secondary
+    label: Mean NPI-X total score from Week 4 to Week 24
+    scale: continuous
+
+analysis_sets:
+  - id: ITT
+    definition: All randomized participants.
+  - id: SAF
+    definition: All randomized participants known to have taken at least one dose of randomized study drug.
+  - id: EFF
+    definition: All participants in the safety set with at least one post-baseline assessment of both ADAS-Cog and CIBIC+.
+
+analyses:
+  - id: A1
+    endpoint: E1
+    analysis_set: EFF
+    role: primary
+    model: ancova
+    covariates: [baseline_score, site_group]
+    description: Treatment enters as a continuous dose for the test of dose response. Pairwise comparisons between arms use treatment as a factor and are made only if the dose-response test is significant.
+    missing: Missing Week 24 values are imputed by last observation carried forward
+    sensitivity:
+      - id: A1s1
+        description: Likelihood-based repeated measures analysis (MMRM) of change from baseline, with treatment, site, week, and treatment by week as fixed effects, and baseline score and baseline score by week as covariates
+    outputs: [T14-3.01]
+  - id: A2
+    endpoint: E2
+    analysis_set: EFF
+    role: primary
+    model: anova
+    covariates: [site_group]
+    description: Treatment enters as a continuous dose for the test of dose response. Pairwise comparisons between arms are made only if the dose-response test is significant.
+    missing: Missing Week 24 values are imputed by last observation carried forward
+    outputs: [T14-3.02]
+  - id: A3
+    endpoint: E3
+    analysis_set: SAF
+    role: safety
+    model: kaplan-meier
+    missing: Participants without an event are censored at the end of their follow-up
+    outputs: [F14-1]
+  - id: A4
+    endpoint: E4
+    analysis_set: SAF
+    role: safety
+    model: descriptive
+    missing: Not applicable. Counts are of participants with at least one event.
+    outputs: [T14-5.01]
+  - id: A5
+    endpoint: E5
+    analysis_set: EFF
+    role: secondary
+    model: ancova
+    covariates: [baseline_score, site_group]
+    missing: The mean uses all available scores between Week 4 and Week 24
+    outputs: [T14-3.12]
+
+multiplicity:
+  strategy: Each of the two primary efficacy endpoints is tested at a two-sided significance level of 0.05, with no adjustment for multiple primary endpoints. Pairwise comparisons are made only if the test of dose response is significant.
+
+interim:
+  planned: false
+
+outputs:
+  - id: T14-3.01
+    kind: table
+    title: Primary endpoint analysis, ADAS-Cog (11), change from baseline to Week 24, LOCF
+  - id: T14-3.02
+    kind: table
+    title: Primary endpoint analysis, CIBIC+, summary at Week 24, LOCF
+  - id: T14-3.12
+    kind: table
+    title: Mean NPI-X total score from Week 4 through Week 24
+  - id: T14-5.01
+    kind: table
+    title: Incidence of treatment-emergent adverse events by treatment group
+  - id: F14-1
+    kind: figure
+    title: Time to first dermatologic event by treatment group
+
+amendments: []

@@ -1,0 +1,19 @@
+project:
+  type: default
+  output-dir: docs
+  render:
+    - index.qmd
+
+lang: en-US
+
+format:
+  html:
+    theme: none
+    minimal: true
+    css: styles.css
+    embed-resources: true
+
+execute:
+  echo: false
+  warning: false
+  message: false

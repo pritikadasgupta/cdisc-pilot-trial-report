@@ -1,0 +1,311 @@
+---
+pagetitle: "CDISC pilot study: safety and efficacy tables in R"
+description-meta: "Tables and figures for the public CDISC pilot trial, written in R and checked against the published study report."
+---
+
+```{r setup}
+#| include: false
+# Build every table and figure, then load the pieces this page shows.
+source("scripts/build_all.R")
+
+arms <- levels(adsl$arm)
+n_by_arm <- table(adsl$arm)
+ttde_numbers <- summarize_ttde(ttde)
+dermatologic <- ttde_numbers$by_arm
+dermatologic$percent <- round(100 * dermatologic$events / dermatologic$n)
+models <- fit_adas_models(adas_week_24)
+dose_p <- summary(models$dose)$coefficients["dose", "Pr(>|t|)"]
+completed <- tapply(adsl$completed_week_24, adsl$arm, mean)
+any_event <- teae_summary[teae_summary$term == "Any adverse event", ]
+any_event <- any_event[order(any_event$arm), ]
+trace <- read.csv("sap/traceability.csv", na.strings = "",
+                  stringsAsFactors = FALSE)
+
+# Column headers with the number of participants in each arm.
+with_n <- function(table, counts) {
+  for (arm in names(counts)) {
+    names(table)[names(table) == arm] <- paste0(arm, " (N=", counts[[arm]],
+                                                ")")
+  }
+  table
+}
+percent <- function(x) paste0(round(100 * x), "%")
+```
+
+::: {.title-block}
+
+[CDISC SDTM/ADaM pilot study, protocol CDISCPILOT01]{.protocol}
+
+# Safety and efficacy tables for a public clinical trial, written in R
+
+[I rebuilt the main displays of the CDISC pilot study report from its public
+analysis datasets. Every number on this page is checked against the
+published report by an automated test.]{.lede}
+
+[By Golapri Rose. The code is on
+[GitHub](https://github.com/pritikadasgupta/cdisc-pilot-trial-report).]{.byline}
+
+::: {.notice}
+This is a programming exercise on public test data. It is not a clinical
+finding, and it is not a product of CDISC or of the original sponsor.
+:::
+
+:::
+
+## What the study was
+
+The CDISC pilot study tested a xanomeline skin patch in people with mild to
+moderate Alzheimer's disease. `r nrow(adsl)` participants were randomized to
+placebo, a low dose (54 mg) or a high dose (81 mg) for 26 weeks. CDISC
+publishes the study report and the datasets so that people can practice and
+test clinical reporting. The R Consortium used the same data for its pilot
+submissions to FDA.
+
+## What the data show
+
+::: {.findings}
+- Many participants on xanomeline stopped early. `r percent(completed[1])`
+  of the placebo arm completed Week 24, against `r percent(completed[2])` on
+  the low dose and `r percent(completed[3])` on the high dose.
+- There was no dose response on the primary cognitive endpoint. The test
+  for a dose response in the change in ADAS-Cog (11) at Week 24 gave
+  p = `r format_p_value(dose_p)`.
+- Skin reactions were the main safety finding. `r dermatologic$percent[1]`%
+  of the placebo arm had a dermatologic event, against
+  `r dermatologic$percent[2]`% on the low dose and `r dermatologic$percent[3]`%
+  on the high dose. Half of the participants on xanomeline had one within
+  about five weeks.
+:::
+
+## How the numbers were checked
+
+Clinical tables are normally programmed twice, by two people, and compared.
+Here the second programmer is the published record. The tests in this
+project compare my results with the study report and with the tables that
+the R Consortium submitted to FDA in its R Submission Pilot 1. If a number
+drifts, the build fails.
+
+```{r checks}
+checks <- data.frame(
+  Display = c(
+    "Table 14-1.01, populations",
+    "Table 14-2.01, demographics",
+    "Table 14-3.01, primary efficacy",
+    "Adverse events by preferred term",
+    "Figure 14-1, time to dermatologic event",
+    "Risk difference intervals",
+    "Liver tests"
+  ),
+  `Checked against` = c(
+    "Study report, Table 14-1.01",
+    "R Submission Pilot 1 demographics table",
+    "R Submission Pilot 1 primary table",
+    "Study report, Table 12-1",
+    "Study report, section 12.3.3",
+    "Worked example in Newcombe (1998)",
+    "Study report, Table 14-6.06"
+  ),
+  `What matches` = c(
+    "Every count in every arm",
+    "Means, SDs, medians, ranges and category counts",
+    "Summary statistics, the dose-response p-value, and all three pairwise differences with their SEs, intervals and p-values",
+    "Counts in each arm for all 21 common events",
+    "Events per arm, median times and their 95% intervals",
+    "Interval limits to four decimals",
+    "One participant, on placebo, above both thresholds"
+  ),
+  check.names = FALSE
+)
+write_html_table(
+  checks,
+  caption = "<strong>What was checked, and against what</strong>",
+  id = "checks", class = c("checks", "plain"), label_first_column = TRUE
+)
+```
+
+
+## Participants
+
+```{r populations}
+populations <- with_n(build_populations_table(adsl),
+                      c(n_by_arm, Total = nrow(adsl)))
+names(populations)[1] <- "Population"
+write_html_table(
+  populations,
+  caption = paste0(
+    "<strong>Table 14-1.01. Summary of populations</strong>",
+    "All randomized participants"
+  ),
+  footnotes = c(
+    "The efficacy population is the safety population with at least one post-baseline ADAS-Cog and CIBIC+ assessment.",
+    "Program: R/table_demographics.R. Data: ADSL."
+  ),
+  id = "t14-1-01", class = "plain"
+)
+```
+
+```{r demographics}
+demographics <- with_n(build_demographics_table(adsl),
+                       c(n_by_arm, Total = nrow(adsl)))
+names(demographics)[2] <- "Characteristic"
+write_html_table(
+  demographics,
+  caption = paste0(
+    "<strong>Table 14-2.01. Demographic and baseline characteristics",
+    "</strong>Intent-to-treat population"
+  ),
+  group_col = "characteristic",
+  footnotes = c(
+    "MMSE: Mini-Mental State Examination. BMI: body mass index.",
+    "The table has no p-values. Arms were formed by randomization, so a test of baseline balance tests a hypothesis that is known to be true.",
+    "Program: R/table_demographics.R. Data: ADSL."
+  ),
+  id = "t14-2-01"
+)
+```
+
+## Efficacy
+
+The primary analysis is an analysis of covariance of the change in
+ADAS-Cog (11) from baseline to Week 24, with treatment, site group and the
+baseline score in the model. A higher score means worse cognition. Missing
+Week 24 values were imputed in the source data by carrying the last
+observation forward.
+
+```{r primary}
+primary <- with_n(build_primary_table(adas_baseline, adas_week_24),
+                  table(adas_week_24$arm))
+names(primary)[2] <- "Statistic"
+write_html_table(
+  primary,
+  caption = paste0(
+    "<strong>Table 14-3.01. Primary endpoint analysis: ADAS-Cog (11), ",
+    "change from baseline to Week 24, LOCF</strong>Efficacy population"
+  ),
+  group_col = "section",
+  footnotes = c(
+    "All model results come from an analysis of covariance with treatment and site group as factors and the baseline score as a covariate.",
+    "Dose response: test of a non-zero slope with dose (0, 54 or 81 mg) as a continuous variable.",
+    "Pairwise comparisons use treatment as a factor. They are not adjusted for multiple comparisons.",
+    "LS means: least-squares (adjusted) means. LOCF: last observation carried forward.",
+    "Program: R/table_primary.R. Data: ADQSADAS."
+  ),
+  id = "t14-3-01"
+)
+```
+
+## Safety
+
+`r any_event$n[1]` of `r any_event$total[1]` participants on placebo
+(`r format_number(any_event$percent[1])`%) had at least one adverse event
+during treatment, against `r any_event$n[2]` of `r any_event$total[2]`
+(`r format_number(any_event$percent[2])`%) on the low dose and
+`r any_event$n[3]` of `r any_event$total[3]`
+(`r format_number(any_event$percent[3])`%) on the high dose.
+
+![**Common adverse events and their difference from placebo.** The left
+panel shows the percent of each arm with the event. The right panel shows
+each dose minus placebo with a 95% confidence interval. Safety
+population.](outputs/figs/adverse_event_risk_difference.png){fig-alt="Dot plot of 21 adverse events. Pruritus, application site pruritus and application site erythema are 14 to 22 percentage points more common on xanomeline than on placebo, and their intervals exclude zero. Most other events differ by less than 8 points, with intervals that include zero."}
+
+```{r adverse-events}
+adverse <- build_teae_table(teae_summary)
+names(adverse)[2:4] <- paste0(names(adverse)[2:4], " (N=", n_by_arm, ")")
+write_html_table(
+  adverse,
+  caption = paste0(
+    "<strong>Table 14-5.01, extract. Treatment-emergent adverse events ",
+    "reported by 5% or more of any arm</strong>Safety population"
+  ),
+  footnotes = c(
+    "Cells show the number (percent) of participants with at least one event. Terms are MedDRA preferred terms.",
+    "Differences are in percentage points, with Newcombe hybrid score intervals. They are not adjusted for multiple comparisons.",
+    "Sorted by the high-dose difference. Program: R/table_adverse_events.R. Data: ADAE."
+  ),
+  id = "t14-5-01", class = "plain"
+)
+```
+
+
+![**Figure 14-1. Time to first dermatologic event by treatment group.**
+Kaplan-Meier estimates, safety population. Dermatologic events are a
+category of skin-related terms that the study team defined before
+unblinding.](outputs/figs/f14-1_time_to_dermatologic_event.png){fig-alt="Cumulative incidence curves over 180 days. The two xanomeline curves rise steeply and pass 50 percent at about five weeks, ending near 87 and 91 percent. The placebo curve rises slowly to about 37 percent."}
+
+![**Liver tests (eDISH plot).** Each point is one participant. Points to the
+right of the vertical line had a peak ALT of 3 times the upper limit of
+normal or more. Points above the horizontal line had a peak total bilirubin
+of 2 times the upper limit or more. The two peaks need not fall on the same
+day.](outputs/figs/edish_liver_tests.png){fig-alt="Scatter plot on log scales. Almost all participants in all three arms sit in the lower left, within range on both tests. One placebo participant is in the upper right. Two participants have raised ALT alone and one has raised bilirubin alone."}
+
+## How the plan links to the code
+
+The analysis plan for this page is a file,
+[`sap/cdiscpilot01.yml`](https://github.com/pritikadasgupta/cdisc-pilot-trial-report/blob/main/sap/cdiscpilot01.yml),
+written for my [sapkit](https://github.com/pritikadasgupta/sapkit) package.
+sapkit reads the plan, finds the script that carries out each analysis, and
+writes the table below. An empty script cell is an analysis that the study
+planned and this page does not cover yet.
+
+```{r traceability}
+shown <- trace[, c("objective", "endpoint", "analysis", "role",
+                   "analysis_set", "model", "script", "output")]
+shown$script[is.na(shown$script)] <- "not written yet"
+shown[is.na(shown)] <- ""
+names(shown) <- c("Objective", "Endpoint", "Analysis", "Role",
+                  "Analysis set", "Model", "Script", "Output")
+write_html_table(
+  shown[, c("Analysis", "Objective", "Endpoint", "Role", "Analysis set",
+            "Model", "Script", "Output")],
+  caption = "<strong>Traceability from objective to output</strong>",
+  footnotes = c(
+    "O1: dose response in cognition. O2: safety profile. O3: behavior. E1: ADAS-Cog (11). E2: CIBIC+. E3: time to dermatologic event. E4: adverse events. E5: NPI-X.",
+    "EFF: efficacy population. SAF: safety population."
+  ),
+  id = "trace", class = c("trace", "plain"), label_first_column = TRUE
+)
+```
+
+
+## Choices I made
+
+- Confidence limits for the median time to event use the linear
+  transformation. It reproduces the published intervals. R's default, the
+  log transformation, gives 28 to 51 days and 25 to 47 days.
+- Risk differences use Newcombe's hybrid score interval. It stays inside
+  the possible range and behaves well when a count is zero, as it is for
+  blisters on placebo.
+- Differences in adjusted means are computed from the model coefficients
+  and their covariance matrix in base R. A test confirms that they equal the
+  result of refitting the model with a different reference arm.
+- The data are used as published. The code filters and labels. It does not
+  change any value.
+
+## Run it yourself
+
+```r
+# install.packages("pak")
+pak::pak(c("safetyData", "dplyr", "tidyr", "ggplot2", "survival",
+           "patchwork", "sysfonts", "showtext", "testthat"))
+```
+
+```sh
+Rscript scripts/build_all.R   # write the tables and figures to outputs/
+Rscript tests/testthat.R      # compare the numbers with the published values
+quarto render                 # rebuild this page
+```
+
+::: {.colophon}
+Made by Golapri Rose in R with ggplot2 and Quarto. Code: MIT license.
+
+Data: CDISC SDTM/ADaM Pilot Project, study CDISCPILOT01, read from the
+[safetyData](https://cran.r-project.org/package=safetyData) R package. CDISC
+provides the data for public use and asks for this attribution. No data
+files are stored in this repository.
+
+Reference tables: R Consortium,
+[R Submission Pilot 1](https://github.com/RConsortium/submissions-pilot1).
+
+Built with `r R.version.string` on
+`r gsub("  ", " ", format(Sys.Date(), "%B %e, %Y"))`.
+:::

@@ -1,0 +1,7 @@
+"objective","endpoint","analysis","role","analysis_set","model","script","script_version","output"
+"O1","E1","A1","primary","EFF","ancova","R/table_primary.R","1.0","T14-3.01"
+"O1","E1","A1s1","sensitivity","EFF",,,,
+"O1","E2","A2","primary","EFF","anova",,,"T14-3.02"
+"O2","E3","A3","safety","SAF","kaplan-meier","R/plot_km.R","1.0","F14-1"
+"O2","E4","A4","safety","SAF","descriptive","R/plot_ae_risk.R, R/table_adverse_events.R","1.0","T14-5.01"
+"O3","E5","A5","secondary","EFF","ancova",,,"T14-3.12"

@@ -1,0 +1,339 @@
+/* Trial report page. Fonts and inks follow R/config_theme.R, so the page
+   and the figures share one look. */
+
+@font-face {
+  font-family: "Open Sans";
+  src: url("fonts/OpenSans-Variable.woff2") format("woff2");
+  font-weight: 300 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Montserrat";
+  src: url("fonts/Montserrat-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --paper: #ffffff;
+  --ink: #2c2c2c;
+  --ink-soft: #555555;
+  --ink-faint: #6b6b6b;
+  --rule: #d6d6d6;
+  --rule-strong: #2c2c2c;
+  --wash: #f6f7f8;
+  --link: #005a8c;
+  --placebo: #6c757d;
+  --low: #56b4e9;
+  --high: #0072b2;
+  --text: 44rem;
+  --wide: 60rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 106.25%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0 auto;
+  max-width: var(--wide);
+  padding: 0 1.25rem 4rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Open Sans", "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.6;
+}
+
+p,
+ul,
+ol,
+h1,
+h2,
+h3,
+.lede,
+.byline {
+  max-width: var(--text);
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 0.15em;
+}
+
+a:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--high);
+  outline-offset: 2px;
+}
+
+/* Title block ------------------------------------------------------------ */
+
+.title-block {
+  padding: 3.5rem 0 1.75rem;
+  border-bottom: 2px solid var(--rule-strong);
+  margin-bottom: 2.25rem;
+}
+
+.protocol {
+  margin: 0 0 1.25rem;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-family: "Montserrat", "Open Sans", sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.9rem, 4.6vw, 2.9rem);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+
+.lede {
+  margin: 0 0 1.25rem;
+  font-size: 1.15rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.byline {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.notice {
+  margin: 1.25rem 0 0;
+  padding: 0.75rem 1rem;
+  max-width: var(--text);
+  background: var(--wash);
+  border-left: 3px solid var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+/* Headings and prose ----------------------------------------------------- */
+
+h2 {
+  margin: 3.25rem 0 0.75rem;
+  font-family: "Montserrat", "Open Sans", sans-serif;
+  font-weight: 700;
+  font-size: 1.55rem;
+  line-height: 1.2;
+}
+
+h3 {
+  margin: 2rem 0 0.5rem;
+  font-family: "Montserrat", "Open Sans", sans-serif;
+  font-weight: 600;
+  font-size: 1.12rem;
+}
+
+.findings {
+  padding-left: 1.2rem;
+}
+
+.findings li {
+  margin-bottom: 0.5rem;
+}
+
+code {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--wash);
+  padding: 0.08em 0.3em;
+  border-radius: 3px;
+}
+
+pre {
+  max-width: var(--text);
+  overflow-x: auto;
+  padding: 0.9rem 1rem;
+  background: var(--wash);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  line-height: 1.45;
+}
+
+pre code {
+  background: none;
+  padding: 0;
+}
+
+/* Tables, in the style of trial report displays ------------------------------ */
+
+.table-block {
+  margin: 1.75rem 0 2.25rem;
+}
+
+.table-title {
+  padding-bottom: 0.6rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.table-title strong {
+  display: block;
+  font-family: "Montserrat", "Open Sans", sans-serif;
+  font-weight: 600;
+  font-size: 1.02rem;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.table-wrap:focus-visible {
+  outline: 3px solid var(--high);
+  outline-offset: 2px;
+}
+
+.table-notes {
+  padding-top: 0.6rem;
+  color: var(--ink-faint);
+  font-size: 0.84rem;
+}
+
+.table-notes p {
+  margin: 0 0 0.25rem;
+  max-width: none;
+}
+
+table.tlf {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+table.tlf thead th {
+  padding: 0.5rem 0.75rem;
+  border-top: 2px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule-strong);
+  font-weight: 600;
+  text-align: right;
+  vertical-align: bottom;
+}
+
+table.tlf tbody th {
+  padding: 0.28rem 0.75rem 0.28rem 1.4rem;
+  font-weight: 400;
+  text-align: left;
+}
+
+table.tlf tbody td {
+  padding: 0.28rem 0.75rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+table.tlf tr.group th {
+  padding: 0.7rem 0.75rem 0.2rem 0;
+  font-weight: 600;
+}
+
+table.tlf.plain tbody th {
+  padding-left: 0;
+}
+
+table.tlf tbody tr:last-child th,
+table.tlf tbody tr:last-child td {
+  padding-bottom: 0.6rem;
+  border-bottom: 2px solid var(--rule-strong);
+}
+
+table.tlf thead th:first-child {
+  text-align: left;
+}
+
+table.tlf.plain thead th:first-child {
+  padding-left: 0;
+}
+
+table.checks tbody td,
+table.trace tbody td {
+  text-align: left;
+}
+
+table.checks tbody td {
+  white-space: normal;
+}
+
+table.trace tbody td:nth-child(7) {
+  white-space: normal;
+}
+
+table.checks thead th,
+table.trace thead th {
+  text-align: left;
+}
+
+/* Figures ---------------------------------------------------------------- */
+
+figure {
+  margin: 1.75rem 0 2.25rem;
+}
+
+figure img {
+  display: block;
+  width: 100%;
+  max-width: 52rem;
+  height: auto;
+  border: 1px solid var(--rule);
+}
+
+figcaption {
+  margin-top: 0.6rem;
+  max-width: var(--text);
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+figcaption strong {
+  font-family: "Montserrat", "Open Sans", sans-serif;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Footer ----------------------------------------------------------------- */
+
+.colophon {
+  margin-top: 4rem;
+  padding-top: 1.25rem;
+  border-top: 2px solid var(--rule-strong);
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 40rem) {
+  .title-block {
+    padding-top: 2.25rem;
+  }
+
+  table.tlf {
+    font-size: 0.84rem;
+  }
+}
+
+@media print {
+  body {
+    max-width: none;
+    padding: 0;
+  }
+
+  .table-wrap {
+    overflow: visible;
+  }
+
+  figure,
+  .table-block {
+    break-inside: avoid;
+  }
+}

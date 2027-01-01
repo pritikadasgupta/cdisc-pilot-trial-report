@@ -1,0 +1,40 @@
+# Rebuilds every table and figure, then compares the numbers with the
+# published values. A number that drifts fails the run.
+name: build-and-check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: read-all
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      # Installs the packages listed in DESCRIPTION, with their system
+      # libraries, and caches them.
+      - uses: r-lib/actions/setup-r-dependencies@v2
+
+      - name: Build tables and figures
+        run: Rscript scripts/build_all.R
+
+      - name: Compare with published values
+        run: Rscript tests/testthat.R
+
+      - name: Upload figures and tables
+        uses: actions/upload-artifact@v4
+        with:
+          name: outputs
+          path: outputs/
+          if-no-files-found: error

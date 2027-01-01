@@ -1,0 +1,27 @@
+Package: cdiscpilottrialreport
+Title: Safety and Efficacy Tables for the CDISC Pilot Study
+Version: 0.1.0
+Authors@R:
+    person("Golapri Rose Ila", "Dasgupta",
+           email = "31893833+pritikadasgupta@users.noreply.github.com",
+           role = c("aut", "cre"),
+           comment = c(ORCID = "0000-0002-6199-2352"))
+Description: This file lists the R packages that the project needs, so
+    that tools such as 'pak' can install them in one step. The project is
+    an analysis, not an installable package.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends:
+    R (>= 4.1)
+Imports:
+    dplyr,
+    ggplot2,
+    knitr,
+    patchwork,
+    rmarkdown,
+    safetyData,
+    showtext,
+    survival,
+    sysfonts,
+    testthat,
+    tidyr
